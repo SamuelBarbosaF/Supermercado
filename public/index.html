@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mercato Admin | Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <!-- Chart.js para gráficos de setores -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <header class="top-shell">
+      <nav class="navbar navbar-expand-lg navbar-dark shell-navbar py-3">
+        <div class="container-xxl">
+          <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
+            <i class="bi bi-bag-check-fill"></i>
+            <span>Mercato Admin</span>
+          </a>
+          <div class="d-flex align-items-center gap-2 text-white-50 small">
+            <i class="bi bi-activity"></i>
+            <span>Painel de Estoque e Vendas</span>
+          </div>
+        </div>
+      </nav>
+
+      <section class="category-explore py-4">
+        <div class="container-xxl">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0 d-flex align-items-center gap-2 text-white">
+              <i class="bi bi-compass"></i>
+              Explorar Categorias
+            </h2>
+            <button id="btnLimparFiltro" class="btn btn-light btn-sm px-3" type="button">
+              <i class="bi bi-funnel"></i>
+              Mostrar Todas
+            </button>
+          </div>
+
+          <div id="categoriasCarrossel" class="categories-scroll" aria-label="Categorias"></div>
+        </div>
+      </section>
+    </header>
+
+    <main class="container-xxl py-4 pb-5">
+      <div id="feedbackArea"></div>
+
+      <ul class="nav nav-pills dashboard-nav mb-4" id="dashboardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link active"
+            id="produtos-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#produtos-pane"
+            type="button"
+            role="tab"
+            aria-controls="produtos-pane"
+            aria-selected="true"
+          >
+            <i class="bi bi-box-seam me-1"></i>
+            Produtos
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="pdv-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#pdv-pane"
+            type="button"
+            role="tab"
+            aria-controls="pdv-pane"
+            aria-selected="false"
+          >
+            <i class="bi bi-cart3 me-1"></i>
+            Ponto de Venda
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="clientes-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#clientes-pane"
+            type="button"
+            role="tab"
+            aria-controls="clientes-pane"
+            aria-selected="false"
+          >
+            <i class="bi bi-person-plus me-1"></i>
+            Cadastrar Cliente
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="funcionarios-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#funcionarios-pane"
+            type="button"
+            role="tab"
+            aria-controls="funcionarios-pane"
+            aria-selected="false"
+          >
+            <i class="bi bi-person-badge me-1"></i>
+            Cadastrar Funcionario
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="fornecedores-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#fornecedores-pane"
+            type="button"
+            role="tab"
+            aria-controls="fornecedores-pane"
+            aria-selected="false"
+          >
+            <i class="bi bi-truck me-1"></i>
+            Cadastrar Fornecedor
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="relatorio-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#relatorio-pane"
+            type="button"
+            role="tab"
+            aria-controls="relatorio-pane"
+            aria-selected="false"
+          >
+            <i class="bi bi-bar-chart-line me-1"></i>
+            Relatorio de Vendas
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <section
+          class="tab-pane fade show active"
+          id="produtos-pane"
+          role="tabpanel"
+          aria-labelledby="produtos-tab"
+          tabindex="0"
+        >
+          <!-- Campo de busca dinâmica para Produtos - TOPO -->
+          <div class="mb-4">
+            <div class="input-group">
+              <span class="input-group-text bg-light border">
+                <i class="bi bi-search"></i>
+              </span>
+              <input 
+                type="search" 
+                id="buscaProdutos" 
+                class="form-control bg-light border-start-0 filter-search" 
+                placeholder="Buscar por nome do produto..." 
+              />
+            </div>
+          </div>
+
+          <div class="card surface-card">
+            <div class="card-body p-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                  <h3 class="h5 mb-1 d-flex align-items-center gap-2">
+                    <i class="bi bi-grid-1x2-fill text-primary"></i>
+                    Catalogo de Produtos
+                  </h3>
+                  <p class="text-muted mb-0 small" id="filtroAtivoTexto">Exibindo todos os produtos</p>
+                </div>
+                <button id="btnNovoProduto" class="btn btn-primary" type="button">
+                  <i class="bi bi-plus-circle me-1"></i>
+                  Novo Produto
+                </button>
+              </div>
+
+              <div class="table-responsive modern-table-wrap">
+                <table class="table align-middle modern-table mb-0">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Produto</th>
+                      <th>Preco</th>
+                      <th>Estoque</th>
+                      <th>Fornecedor</th>
+                      <th>Categoria</th>
+                      <th class="text-center">Acoes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="produtosTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-pane fade" id="pdv-pane" role="tabpanel" aria-labelledby="pdv-tab" tabindex="0">
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="card surface-card h-100">
+                <div class="card-body p-4">
+                  <h3 class="h5 d-flex align-items-center gap-2 mb-4">
+                    <i class="bi bi-receipt-cutoff text-primary"></i>
+                    Nova Compra / Venda
+                  </h3>
+
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                      <label for="pdvCliente" class="form-label">Cliente</label>
+                      <select id="pdvCliente" class="form-select">
+                        <option value="">Selecione o cliente...</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="pdvFuncionario" class="form-label">Funcionario Responsavel</label>
+                      <select id="pdvFuncionario" class="form-select">
+                        <option value="">Selecione o funcionario...</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="row g-3 align-items-end mb-4">
+                    <div class="col-md-7">
+                      <label for="pdvProduto" class="form-label">Produto</label>
+                      <select id="pdvProduto" class="form-select">
+                        <option value="">Selecione o produto...</option>
+                      </select>
+                    </div>
+                    <div class="col-md-2">
+                      <label for="pdvQuantidade" class="form-label">Qtd.</label>
+                      <input id="pdvQuantidade" type="number" class="form-control" min="1" step="1" value="1" />
+                    </div>
+                    <div class="col-md-3 d-grid">
+                      <button id="btnAdicionarCarrinho" class="btn btn-outline-primary" type="button">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Adicionar
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="table-responsive modern-table-wrap">
+                    <table class="table align-middle modern-table mb-0">
+                      <thead>
+                        <tr>
+                          <th>Produto</th>
+                          <th>Qtd.</th>
+                          <th>Unitario</th>
+                          <th>Subtotal</th>
+                          <th class="text-center">Acao</th>
+                        </tr>
+                      </thead>
+                      <tbody id="pdvCarrinhoBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="card summary-card h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                  <h4 class="h6 text-uppercase text-muted mb-3">Resumo da Compra</h4>
+                  <div class="summary-item mb-3">
+                    <span>Itens no carrinho</span>
+                    <strong id="pdvTotalItens">0</strong>
+                  </div>
+                  <div class="summary-item total mb-4">
+                    <span>Total</span>
+                    <strong id="pdvValorTotal">R$ 0,00</strong>
+                  </div>
+
+                  <div class="small text-muted mb-4" id="pdvResumoStatus">
+                    Selecione cliente, funcionario e adicione produtos para finalizar.
+                  </div>
+
+                  <button id="btnFinalizarCompra" class="btn btn-success mt-auto" type="button">
+                    <i class="bi bi-check2-circle me-1"></i>
+                    Finalizar Compra
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="tab-pane fade"
+          id="clientes-pane"
+          role="tabpanel"
+          aria-labelledby="clientes-tab"
+          tabindex="0"
+        >
+          <!-- Campo de busca dinâmica para Clientes - TOPO -->
+          <div class="mb-4">
+            <div class="input-group">
+              <span class="input-group-text bg-light border">
+                <i class="bi bi-search"></i>
+              </span>
+              <input 
+                type="search" 
+                id="buscaClientes" 
+                class="form-control bg-light border-start-0 filter-search" 
+                placeholder="Buscar por nome do cliente..." 
+              />
+            </div>
+          </div>
+
+          <div class="card surface-card">
+            <div class="card-body p-4">
+              <h3 class="h5 d-flex align-items-center gap-2 mb-4">
+                <i class="bi bi-person-vcard text-primary"></i>
+                Cadastro de Cliente
+              </h3>
+
+              <form id="cadastroClienteForm" class="needs-validation" novalidate>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label for="clienteCpf" class="form-label">CPF</label>
+                    <input id="clienteCpf" type="text" class="form-control" maxlength="11" pattern="[0-9]{11}" required />
+                    <div class="invalid-feedback">Informe 11 digitos numericos.</div>
+                  </div>
+                  <div class="col-md-5">
+                    <label for="clienteNome" class="form-label">Nome</label>
+                    <input id="clienteNome" type="text" class="form-control" maxlength="40" required />
+                    <div class="invalid-feedback">Informe o nome do cliente.</div>
+                  </div>
+                  <div class="col-md-3">
+                    <label for="clienteDataCadastro" class="form-label">Data Cadastro</label>
+                    <input id="clienteDataCadastro" type="date" class="form-control" required />
+                    <div class="invalid-feedback">Informe a data de cadastro.</div>
+                  </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end">
+                  <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-save me-1"></i>
+                    Cadastrar Cliente
+                  </button>
+                </div>
+              </form>
+
+              <!-- Seção de visualização de clientes cadastrados -->
+              <hr class="my-5" />
+
+              <div class="mt-5">
+                <h5 class="h6 d-flex align-items-center gap-2 mb-3">
+                  <i class="bi bi-list-ul"></i>
+                  Clientes Cadastrados
+                </h5>
+
+                <div class="table-responsive modern-table-wrap">
+                  <table class="table table-sm align-middle modern-table mb-0">
+                    <thead>
+                      <tr>
+                        <th>CPF</th>
+                        <th>Nome</th>
+                        <th>Data Cadastro</th>
+                        <th class="text-center">Acoes</th>
+                      </tr>
+                    </thead>
+                    <tbody id="clientesListTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="tab-pane fade"
+          id="funcionarios-pane"
+          role="tabpanel"
+          aria-labelledby="funcionarios-tab"
+          tabindex="0"
+        >
+          <!-- Campo de busca dinâmica para Funcionários - TOPO -->
+          <div class="mb-4">
+            <div class="input-group">
+              <span class="input-group-text bg-light border">
+                <i class="bi bi-search"></i>
+              </span>
+              <input 
+                type="search" 
+                id="buscaFuncionarios" 
+                class="form-control bg-light border-start-0 filter-search" 
+                placeholder="Buscar por nome do funcionário..." 
+              />
+            </div>
+          </div>
+
+          <div class="card surface-card">
+            <div class="card-body p-4">
+              <h3 class="h5 d-flex align-items-center gap-2 mb-4">
+                <i class="bi bi-person-workspace text-primary"></i>
+                Cadastro de Funcionario
+              </h3>
+
+              <form id="cadastroFuncionarioForm" class="needs-validation" novalidate>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label for="funcionarioCpfCadastro" class="form-label">CPF</label>
+                    <input
+                      id="funcionarioCpfCadastro"
+                      type="text"
+                      class="form-control"
+                      maxlength="11"
+                      pattern="[0-9]{11}"
+                      required
+                    />
+                    <div class="invalid-feedback">Informe 11 digitos numericos.</div>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="funcionarioNomeCadastro" class="form-label">Nome</label>
+                    <input id="funcionarioNomeCadastro" type="text" class="form-control" maxlength="40" required />
+                    <div class="invalid-feedback">Informe o nome do funcionario.</div>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="funcionarioCargoCadastro" class="form-label">Cargo</label>
+                    <input id="funcionarioCargoCadastro" type="text" class="form-control" maxlength="40" required />
+                    <div class="invalid-feedback">Informe o cargo.</div>
+                  </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end">
+                  <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-save me-1"></i>
+                    Cadastrar Funcionario
+                  </button>
+                </div>
+              </form>
+
+              <!-- Seção de visualização de funcionários cadastrados com busca dinâmica -->
+              <hr class="my-5" />
+
+              <div class="mt-5">
+                <h5 class="h6 d-flex align-items-center gap-2 mb-3">
+                  <i class="bi bi-list-ul"></i>
+                  Funcionarios Cadastrados
+                </h5>
+
+                <div class="table-responsive modern-table-wrap">
+                  <table class="table table-sm align-middle modern-table mb-0">
+                    <thead>
+                      <tr>
+                        <th>CPF</th>
+                        <th>Nome</th>
+                        <th>Cargo</th>
+                        <th class="text-center">Acoes</th>
+                      </tr>
+                    </thead>
+                    <tbody id="funcionariosListTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="tab-pane fade"
+          id="fornecedores-pane"
+          role="tabpanel"
+          aria-labelledby="fornecedores-tab"
+          tabindex="0"
+        >
+          <!-- Campo de busca dinâmica para Fornecedores - TOPO -->
+          <div class="mb-4">
+            <div class="input-group">
+              <span class="input-group-text bg-light border">
+                <i class="bi bi-search"></i>
+              </span>
+              <input 
+                type="search" 
+                id="buscaFornecedores" 
+                class="form-control bg-light border-start-0 filter-search" 
+                placeholder="Buscar por razão social do fornecedor..." 
+              />
+            </div>
+          </div>
+
+          <div class="card surface-card">
+            <div class="card-body p-4">
+              <h3 class="h5 d-flex align-items-center gap-2 mb-4">
+                <i class="bi bi-truck-flatbed text-primary"></i>
+                Cadastro de Fornecedor
+              </h3>
+
+              <form id="cadastroFornecedorForm" class="needs-validation" novalidate>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label for="fornecedorCnpjCadastro" class="form-label">CNPJ</label>
+                    <input
+                      id="fornecedorCnpjCadastro"
+                      type="text"
+                      class="form-control"
+                      maxlength="14"
+                      pattern="[0-9]{14}"
+                      required
+                    />
+                    <div class="invalid-feedback">Informe 14 digitos numericos.</div>
+                  </div>
+                  <div class="col-md-5">
+                    <label for="fornecedorRazaoSocialCadastro" class="form-label">Razao Social</label>
+                    <input
+                      id="fornecedorRazaoSocialCadastro"
+                      type="text"
+                      class="form-control"
+                      maxlength="100"
+                      required
+                    />
+                    <div class="invalid-feedback">Informe a razao social.</div>
+                  </div>
+                  <div class="col-md-3">
+                    <label for="fornecedorTelefoneCadastro" class="form-label">Telefone</label>
+                    <input id="fornecedorTelefoneCadastro" type="text" class="form-control" maxlength="15" required />
+                    <div class="invalid-feedback">Informe o telefone.</div>
+                  </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end">
+                  <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-save me-1"></i>
+                    Cadastrar Fornecedor
+                  </button>
+                </div>
+              </form>
+
+              <!-- Seção de visualização de fornecedores cadastrados com busca dinâmica -->
+              <hr class="my-5" />
+
+              <div class="mt-5">
+                <h5 class="h6 d-flex align-items-center gap-2 mb-3">
+                  <i class="bi bi-list-ul"></i>
+                  Fornecedores Cadastrados
+                </h5>
+
+                <div class="table-responsive modern-table-wrap">
+                  <table class="table table-sm align-middle modern-table mb-0">
+                    <thead>
+                      <tr>
+                        <th>CNPJ</th>
+                        <th>Razao Social</th>
+                        <th>Telefone</th>
+                        <th class="text-center">Acoes</th>
+                      </tr>
+                    </thead>
+                    <tbody id="fornecedoresListTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="tab-pane fade"
+          id="relatorio-pane"
+          role="tabpanel"
+          aria-labelledby="relatorio-tab"
+          tabindex="0"
+        >
+          <div class="card surface-card mb-4">
+            <div class="card-body p-4">
+              <h4 class="h5 d-flex align-items-center gap-2 mb-4">
+                <i class="bi bi-pie-chart text-primary"></i>
+                Análise de Vendas por Categoria
+              </h4>
+              <!-- Container controlado para o gráfico de setores (Pie Chart) -->
+              <div style="max-width: 400px; margin: 0 auto;">
+                <canvas id="chartCategorias"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card surface-card">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h5 mb-0 d-flex align-items-center gap-2">
+                  <i class="bi bi-clipboard-data text-primary"></i>
+                  Relatorio de Vendas
+                </h3>
+                <button id="btnAtualizarRelatorio" class="btn btn-outline-primary" type="button">
+                  <i class="bi bi-arrow-clockwise me-1"></i>
+                  Atualizar
+                </button>
+              </div>
+
+              <div class="table-responsive modern-table-wrap">
+                <table class="table align-middle modern-table mb-0">
+                  <thead>
+                    <tr>
+                      <th>ID Venda</th>
+                      <th>Data/Hora</th>
+                      <th>Cliente</th>
+                      <th>Funcionario</th>
+                      <th>Valor Total</th>
+                      <th class="text-center">Detalhes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="relatorioTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Modal: Itens de uma Venda -->
+    <div class="modal fade" id="itensVendaModal" tabindex="-1" aria-labelledby="itensVendaModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 modal-surface">
+          <div class="modal-header border-0 pb-0">
+            <h2 class="modal-title fs-5" id="itensVendaModalLabel">
+              <i class="bi bi-receipt me-2 text-primary"></i>
+              Itens da Venda
+            </h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+          <div class="modal-body pt-3" id="itensVendaModalBody">
+            <!-- Preenchido dinamicamente pelo app.js -->
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Fechar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="produtoModal" tabindex="-1" aria-labelledby="produtoModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 modal-surface">
+          <div class="modal-header border-0 pb-0">
+            <h1 class="modal-title fs-5" id="produtoModalLabel">Novo Produto</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+          <form id="produtoForm" class="needs-validation" novalidate>
+            <div class="modal-body pt-3">
+              <input type="hidden" id="id_produto" />
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="codigo_barras" class="form-label">Codigo de Barras</label>
+                  <input type="text" class="form-control" id="codigo_barras" maxlength="50" required />
+                  <div class="invalid-feedback">Informe o codigo de barras.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="nome" class="form-label">Nome do Produto</label>
+                  <input type="text" class="form-control" id="nome" maxlength="30" required />
+                  <div class="invalid-feedback">Informe o nome do produto.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="preco" class="form-label">Preco</label>
+                  <input type="number" class="form-control" id="preco" min="0" step="0.01" required />
+                  <div class="invalid-feedback">Informe um preco valido.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="quantidade" class="form-label">Quantidade</label>
+                  <input type="number" class="form-control" id="quantidade" min="0" step="1" required />
+                  <div class="invalid-feedback">Informe uma quantidade valida.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="Fornecedor_cnpj" class="form-label">Fornecedor</label>
+                  <div class="input-group">
+                    <select class="form-select" id="Fornecedor_cnpj" required>
+                      <option value="">Selecione...</option>
+                    </select>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary"
+                      id="btnNovoFornecedorRapido"
+                      title="Cadastrar fornecedor rapido"
+                    >
+                      <i class="bi bi-plus-lg"></i>
+                    </button>
+                  </div>
+                  <div class="invalid-feedback">Selecione um fornecedor.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="Categoria_id_categoria" class="form-label">Categoria</label>
+                  <div class="input-group">
+                    <select class="form-select" id="Categoria_id_categoria" required>
+                      <option value="">Selecione...</option>
+                    </select>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary"
+                      id="btnNovaCategoriaRapida"
+                      title="Cadastrar categoria rapida"
+                    >
+                      <i class="bi bi-plus-lg"></i>
+                    </button>
+                  </div>
+                  <div class="invalid-feedback">Selecione uma categoria.</div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check2-circle me-1"></i>
+                Salvar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="quickEntityModal"
+      tabindex="-1"
+      aria-labelledby="quickEntityModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 modal-surface">
+          <div class="modal-header border-0 pb-0">
+            <h2 class="modal-title fs-5" id="quickEntityModalLabel">Cadastro Rapido</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+          <form id="quickEntityForm" class="needs-validation" novalidate>
+            <div class="modal-body pt-3">
+              <input type="hidden" id="quickEntityType" />
+
+              <div class="mb-3">
+                <label for="quickNome" class="form-label">Nome</label>
+                <input type="text" id="quickNome" class="form-control" maxlength="100" required />
+                <div class="invalid-feedback">Preencha o nome.</div>
+              </div>
+
+              <div class="mb-3" id="quickDescricaoGroup">
+                <label for="quickDescricao" class="form-label">Descricao</label>
+                <input type="text" id="quickDescricao" class="form-control" maxlength="255" />
+              </div>
+
+              <div class="mb-3 d-none" id="quickCnpjGroup">
+                <label for="quickCnpj" class="form-label">CNPJ (14 digitos)</label>
+                <input type="text" id="quickCnpj" class="form-control" maxlength="14" pattern="[0-9]{14}" />
+                <div class="invalid-feedback">Informe 14 digitos numericos.</div>
+              </div>
+
+              <div class="mb-3 d-none" id="quickTelefoneGroup">
+                <label for="quickTelefone" class="form-label">Telefone</label>
+                <input type="text" id="quickTelefone" class="form-control" maxlength="15" />
+              </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save me-1"></i>
+                Salvar Rapido
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Editar Cliente -->
+    <div class="modal fade" id="editClienteModal" tabindex="-1" aria-labelledby="editClienteModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 modal-surface">
+          <div class="modal-header border-0 pb-0">
+            <h2 class="modal-title fs-5" id="editClienteModalLabel">
+              <i class="bi bi-person-gear me-2 text-warning"></i>
+              Editar Cliente
+            </h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+          <form id="editClienteForm" class="needs-validation" novalidate>
+            <div class="modal-body pt-3">
+              <input type="hidden" id="editClienteCpf" />
+
+              <div class="mb-3">
+                <label class="form-label text-muted small">CPF (não editável)</label>
+                <input type="text" id="editClienteCpfDisplay" class="form-control bg-light" readonly />
+              </div>
+
+              <div class="mb-3">
+                <label for="editClienteNome" class="form-label">Nome</label>
+                <input type="text" id="editClienteNome" class="form-control" maxlength="40" required />
+                <div class="invalid-feedback">Informe o nome do cliente.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="editClienteData" class="form-label">Data de Cadastro</label>
+                <input type="date" id="editClienteData" class="form-control" required />
+                <div class="invalid-feedback">Informe a data de cadastro.</div>
+              </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-warning">
+                <i class="bi bi-check2-circle me-1"></i>
+                Salvar Alterações
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Editar Funcionário -->
+    <div class="modal fade" id="editFuncionarioModal" tabindex="-1" aria-labelledby="editFuncionarioModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 modal-surface">
+          <div class="modal-header border-0 pb-0">
+            <h2 class="modal-title fs-5" id="editFuncionarioModalLabel">
+              <i class="bi bi-person-badge me-2 text-warning"></i>
+              Editar Funcionário
+            </h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+          <form id="editFuncionarioForm" class="needs-validation" novalidate>
+            <div class="modal-body pt-3">
+              <input type="hidden" id="editFuncionarioCpf" />
+
+              <div class="mb-3">
+                <label class="form-label text-muted small">CPF (não editável)</label>
+                <input type="text" id="editFuncionarioCpfDisplay" class="form-control bg-light" readonly />
+              </div>
+
+              <div class="mb-3">
+                <label for="editFuncionarioNome" class="form-label">Nome</label>
+                <input type="text" id="editFuncionarioNome" class="form-control" maxlength="40" required />
+                <div class="invalid-feedback">Informe o nome do funcionário.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="editFuncionarioCargo" class="form-label">Cargo</label>
+                <input type="text" id="editFuncionarioCargo" class="form-control" maxlength="40" required />
+                <div class="invalid-feedback">Informe o cargo.</div>
+              </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-warning">
+                <i class="bi bi-check2-circle me-1"></i>
+                Salvar Alterações
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Editar Fornecedor -->
+    <div class="modal fade" id="editFornecedorModal" tabindex="-1" aria-labelledby="editFornecedorModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 modal-surface">
+          <div class="modal-header border-0 pb-0">
+            <h2 class="modal-title fs-5" id="editFornecedorModalLabel">
+              <i class="bi bi-truck me-2 text-warning"></i>
+              Editar Fornecedor
+            </h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+          <form id="editFornecedorForm" class="needs-validation" novalidate>
+            <div class="modal-body pt-3">
+              <input type="hidden" id="editFornecedorCnpj" />
+
+              <div class="mb-3">
+                <label class="form-label text-muted small">CNPJ (não editável)</label>
+                <input type="text" id="editFornecedorCnpjDisplay" class="form-control bg-light" readonly />
+              </div>
+
+              <div class="mb-3">
+                <label for="editFornecedorRazaoSocial" class="form-label">Razão Social</label>
+                <input type="text" id="editFornecedorRazaoSocial" class="form-control" maxlength="100" required />
+                <div class="invalid-feedback">Informe a razão social.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="editFornecedorTelefone" class="form-label">Telefone</label>
+                <input type="text" id="editFornecedorTelefone" class="form-control" maxlength="15" required />
+                <div class="invalid-feedback">Informe o telefone.</div>
+              </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-warning">
+                <i class="bi bi-check2-circle me-1"></i>
+                Salvar Alterações
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
